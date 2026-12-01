@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aplikasi Semak Jawapan Objektif Matematik Tingkatan 1, 2026</title>
+<style>
+:root{--bg:#edf0f4;--fg:#131820;--card:#fff;--mut:#5d6675;--line:#d5dae2;--acc:#2447c9;--accfg:#fff;--ok:#16853f;--bad:#c9321f;--warn:#b98100;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141b;--fg:#e8ecf3;--card:#1a2029;--mut:#98a2b3;--line:#2d3542;--acc:#6f8cff;--accfg:#0b1230;--ok:#4cc27d;--bad:#ff7a68;--warn:#e6b422;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10141b;--fg:#e8ecf3;--card:#1a2029;--mut:#98a2b3;--line:#2d3542;--acc:#6f8cff;--accfg:#0b1230;--ok:#4cc27d;--bad:#ff7a68;--warn:#e6b422;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:22px;margin:4px 0 2px}
+.sub{color:var(--mut);margin:0 0 14px;font-size:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:baseline}
+h2 span{font-weight:400;color:var(--mut);font-size:14px}
+#paste,#nama{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit;margin-bottom:10px}
+#keygrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+.q{display:flex;align-items:center;gap:3px}
+.q b{width:26px;font-weight:600;font-size:14px}
+.q button{flex:1;height:34px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:50%;font:inherit;font-size:14px;padding:0;max-width:36px}
+.q button.on{background:var(--acc);color:var(--accfg);border-color:var(--acc);font-weight:700}
+.btn{display:block;width:100%;text-align:center;padding:14px;border-radius:10px;background:var(--acc);color:var(--accfg);font-weight:700;border:0;font-size:16px;cursor:pointer}
+.btn.sec{background:transparent;color:var(--acc);border:1px solid var(--acc);padding:10px;font-weight:600;font-size:14px}
+input[type=file]{display:none}
+#msg{margin:10px 0 0;font-size:14px;color:var(--mut)}
+#msg.err{color:var(--bad)}
+#score{font-size:56px;font-weight:800;line-height:1;margin:14px 0 4px}
+#score small{font-size:24px;font-weight:600;color:var(--mut)}
+#ov{width:100%;height:auto;border-radius:8px;margin-top:10px;display:block}
+ul{padding-left:18px;margin:8px 0;font-size:14px}
+li.w{color:var(--warn)}
+.row{display:flex;gap:8px;margin-top:8px}.row>*{flex:1}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+td:last-child,th:last-child{text-align:right}
+.hide{display:none}
+footer{text-align:center;color:var(--mut);font-size:13px;line-height:1.5;margin-top:22px}footer b{display:block;color:var(--fg);font-size:15px;font-weight:600}</style></head><body><main>
+<h1>Aplikasi Semak Jawapan Objektif Subjek Matematik Tingkatan 1, 2026</h1>
+<p class="sub">Imbas kertas jawapan, terus dapat markah daripada 20.</p>
+
+<section>
+<h2>Kunci jawapan <span id="keycount">0/20</span></h2>
+<input id="paste" placeholder="Tampal 20 huruf, contoh: ABCDABCDABCDABCDABCD" autocomplete="off" autocapitalize="characters">
+<div id="keygrid"></div>
+</section>
+
+<section>
+<h2>Imbas kertas</h2>
+<label class="btn" for="file">Ambil gambar kertas jawapan</label>
+<input id="file" type="file" accept="image/*" capture="environment">
+<p id="msg">Letak kertas di tempat rata dan terang. Pastikan 80 bulatan nampak jelas.</p>
+<div id="out" class="hide">
+<div id="score"></div>
+<ul id="issues"></ul>
+<canvas id="ov"></canvas>
+<input id="nama" placeholder="Nama pelajar" style="margin-top:12px">
+<button class="btn sec" id="add">Simpan markah</button>
+</div>
+</section>
+
+<section id="listsec" class="hide">
+<h2>Senarai markah <span id="cnt"></span></h2>
+<table><thead><tr><th>Nama</th><th>Markah</th></tr></thead><tbody id="tb"></tbody></table>
+<div class="row"><button class="btn sec" id="copy">Salin untuk Excel</button><button class="btn sec" id="clr">Kosongkan</button></div>
+</section>
+<footer>Dibangunkan oleh<b>En. Putra Mahmud</b>MRSM Beseri Perlis</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s),L='ABCD';
+let key=Array(20).fill(''),rows=[],cur=null;
+try{key=JSON.parse(localStorage.getItem('omr-key'))||key;rows=JSON.parse(localStorage.getItem('omr-rows'))||rows}catch(e){}
+const save=()=>{try{localStorage.setItem('omr-key',JSON.stringify(key));localStorage.setItem('omr-rows',JSON.stringify(rows))}catch(e){}};
+function drawKey(){
+  let h='';
+  for(let i=0;i<10;i++)h+=[i,i+10].map(q=>`<div class="q"><b>${q+1}.</b>${[...L].map(c=>`<button data-q="${q}" data-c="${c}" class="${key[q]==c?'on':''}">${c}</button>`).join('')}</div>`).join('');
+  $('#keygrid').innerHTML=h;
+  $('#keycount').textContent=key.filter(Boolean).length+'/20';
+}
+$('#keygrid').onclick=e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset.q;key[q]=key[q]==b.dataset.c?'':b.dataset.c;save();drawKey()};
+$('#paste').oninput=e=>{const s=e.target.value.toUpperCase().replace(/[^ABCD]/g,'');if(!s)return;for(let i=0;i<20;i++)key[i]=s[i]||'';save();drawKey()};
+function drawRows(){
+  $('#listsec').classList.toggle('hide',!rows.length);
+  $('#cnt').textContent=rows.length+' pelajar';
+  $('#tb').innerHTML=rows.map(r=>`<tr><td>${r.n.replace(/[<>&]/g,'')}</td><td>${r.s}/20</td></tr>`).join('');
+}
+function setMsg(t,err){const m=$('#msg');m.textContent=t;m.className=err?'err':''}
+
+function analyze(img){
+  const sc=Math.min(1,1000/img.width),w=Math.round(img.width*sc),h=Math.round(img.height*sc);
+  const cv=$('#ov');cv.width=w;cv.height=h;const ctx=cv.getContext('2d');ctx.drawImage(img,0,0,w,h);
+  const d=ctx.getImageData(0,0,w,h).data,N=w*h,g=new Float32Array(N),hist=new Array(256).fill(0);
+  for(let i=0;i<N;i++){g[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;hist[g[i]|0]++}
+  /* 1. Anggar saiz bulatan daripada kumpulan gelap yang berbentuk segi empat sama */
+  let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];
+  let sB=0,wB=0,best=0,t=128;
+  for(let i=0;i<256;i++){wB+=hist[i];if(!wB)continue;const wF=N-wB;if(!wF)break;sB+=i*hist[i];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)**2;if(v>best){best=v;t=i}}
+  const vis=new Uint8Array(N),sizes=[],st=[];
+  for(let p=0;p<N;p++){
+    if(g[p]>=t||vis[p])continue;
+    let x0=1e9,x1=-1,y0=1e9,y1=-1,n=0;st.length=0;st.push(p);vis[p]=1;
+    while(st.length){
+      const q=st.pop(),x=q%w,y=(q/w)|0;n++;
+      if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+        const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=w||ny>=h)continue;
+        const k=ny*w+nx;if(g[k]<t&&!vis[k]){vis[k]=1;st.push(k)}
+      }
+    }
+    const bw=x1-x0+1,bh=y1-y0+1;
+    if(bw>=10&&bh>=10&&bw<w/5&&bh<w/5&&bw/bh>.75&&bw/bh<1.33&&n>bw*bh*.08)sizes.push((bw+bh)/2);
+  }
+  sizes.sort((a,b)=>b-a);
+  let R=0;
+  for(const s of sizes){const m=sizes.filter(o=>o>s*.85&&o<s*1.15);if(m.length>=25){R=m.reduce((a,b)=>a+b,0)/m.length/2;break}}
+  if(!R)return{err:'Bulatan tidak dikesan. Ambil gambar lebih dekat dan terang, dengan semua 80 bulatan nampak jelas.'};
+  /* 2. Cari pusat bulatan melalui tepi (Hough), tahan terhadap contengan yang keluar daripada bulatan */
+  const b=new Float32Array(N),gx=new Float32Array(N),gy=new Float32Array(N),mag=new Float32Array(N);
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;b[i]=(g[i-w-1]+g[i-w]+g[i-w+1]+g[i-1]+g[i]+g[i+1]+g[i+w-1]+g[i+w]+g[i+w+1])/9}
+  let mm=0;
+  for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){
+    const i=y*w+x;
+    gx[i]=(b[i+1-w]+2*b[i+1]+b[i+1+w])-(b[i-1-w]+2*b[i-1]+b[i-1+w]);
+    gy[i]=(b[i+w-1]+2*b[i+w]+b[i+w+1])-(b[i-w-1]+2*b[i-w]+b[i-w+1]);
+    mag[i]=Math.hypot(gx[i],gy[i]);if(mag[i]>mm)mm=mag[i];
+  }
+  const mh=new Array(1025).fill(0);for(let i=0;i<N;i++)mh[(mag[i]/mm*1024)|0]++;
+  let cum=0,th=0;for(let i=0;i<=1024;i++){cum+=mh[i];if(cum>=N*.93){th=i/1024*mm;break}}
+  const acc=new Float32Array(N),r0=Math.round(R)-3,r1=Math.round(R)+3;
+  for(let i=0;i<N;i++){
+    const m=mag[i];if(m<th)continue;
+    const ux=gx[i]/m,uy=gy[i]/m,x=i%w,y=(i/w)|0;
+    for(let r=r0;r<=r1;r++)for(const s of[1,-1]){
+      const cx=Math.round(x+s*ux*r),cy=Math.round(y+s*uy*r);
+      if(cx>=0&&cx<w&&cy>=0&&cy<h)acc[cy*w+cx]++;
+    }
+  }
+  const tmp=new Float32Array(N),o=new Float32Array(N);
+  for(let y=0;y<h;y++)for(let x=2;x<w-2;x++){const i=y*w+x;tmp[i]=acc[i-2]+acc[i-1]+acc[i]+acc[i+1]+acc[i+2]}
+  for(let y=2;y<h-2;y++)for(let x=0;x<w;x++){const i=y*w+x;o[i]=tmp[i-2*w]+tmp[i-w]+tmp[i]+tmp[i+w]+tmp[i+2*w]}
+  let mx=0;for(let i=0;i<N;i++)if(o[i]>mx)mx=o[i];
+  const idx=[];for(let i=0;i<N;i++)if(o[i]>mx*.08)idx.push(i);
+  idx.sort((a,c)=>o[c]-o[a]);
+  const pts=[],md=R*1.4;
+  for(const i of idx){
+    const x=i%w,y=(i/w)|0;
+    if(pts.every(p=>(p.cx-x)**2+(p.cy-y)**2>md*md)){pts.push({cx:x,cy:y,s:2*R,v:o[i]});if(pts.length===80)break}
+  }
+  if(pts.length<80)return{err:`Hanya ${pts.length} bulatan dikesan, sepatutnya 80. Ambil semula gambar: lebih dekat, terang, dan semua bulatan nampak.`};
+  const mid=(Math.min(...pts.map(p=>p.cx))+Math.max(...pts.map(p=>p.cx)))/2;
+  const halves=[pts.filter(c=>c.cx<mid),pts.filter(c=>c.cx>=mid)];
+  if(halves[0].length!==40||halves[1].length!==40)return{err:'Susunan bulatan tidak dikenali. Pegang telefon lurus di atas kertas dan cuba lagi.'};
+  const qs=[];
+  halves.forEach(hv=>{
+    hv.sort((a,c)=>a.cy-c.cy);
+    for(let r=0;r<10;r++)qs.push(hv.slice(r*4,r*4+4).sort((a,c)=>a.cx-c.cx));
+  });
+  if(qs.some(r=>Math.max(...r.map(c=>c.cy))-Math.min(...r.map(c=>c.cy))>R||r.some((c,i)=>i&&(c.cx-r[i-1].cx<1.6*R||c.cx-r[i-1].cx>4.5*R))))return{err:'Susunan bulatan tidak dikenali. Pegang telefon lurus di atas kertas dan cuba lagi.'};
+  /* 3. Nilai kegelapan relatif kepada kecerahan kertas pada baris yang sama (tahan bayang dan pensel cair) */
+  const ans=[],rat=[],rr=R*.62;
+  qs.forEach(opts=>{
+    const arrs=opts.map(c=>{
+      const a=[];
+      for(let y=Math.floor(c.cy-rr);y<=c.cy+rr;y++)for(let x=Math.floor(c.cx-rr);x<=c.cx+rr;x++){
+        if((x-c.cx)**2+(y-c.cy)**2<=rr*rr&&x>=0&&y>=0&&x<w&&y<h)a.push(g[y*w+x]);
+      }
+      return a;
+    });
+    const paper=Math.max(...arrs.map(a=>{const s=Float32Array.from(a).sort();return s[Math.floor(s.length*.85)]}));
+    const rs=arrs.map(a=>a.filter(v=>v<paper*.75).length/a.length);
+    const mk=rs.map((v,i)=>v>.55?i:-1).filter(i=>i>=0);
+    ans.push(mk.length===1?L[mk[0]]:mk.length>1?'*':Math.max(...rs)>.42?'?':'');
+    rat.push(rs);
+  });
+  return{ans,rat,qs,ctx};
+}
+function run(img){
+  if(key.filter(Boolean).length<20){setMsg('Lengkapkan kunci jawapan (20 soalan) dahulu.',1);return}
+  setMsg('Memproses...');
+  setTimeout(()=>{
+    let r;try{r=analyze(img)}catch(e){r={err:'Gambar tidak dapat diproses. Cuba ambil semula.'}}
+    if(r.err){setMsg(r.err,1);$('#out').classList.add('hide');return}
+    setMsg('Siap. Semak lorekan di bawah: hijau betul, merah salah, kuning tidak pasti.');
+    const{ans,rat,qs,ctx}=r;let score=0;const iss=[];
+    ans.forEach((a,q)=>{
+      const ok=a===key[q];if(ok)score++;
+      qs[q].forEach((c,j)=>{
+        const sel=a===L[j],isKey=key[q]===L[j],dub=rat[q][j]>.35&&(a==='*'||a==='?');
+        if(!sel&&!dub&&!(isKey&&!ok))return;
+        ctx.lineWidth=sel||dub?4:3;ctx.strokeStyle=dub?'#e6b422':(sel&&ok)||(isKey&&!ok&&!sel)?'#16a34a':'#dc2626';
+        ctx.setLineDash(isKey&&!ok&&!sel?[5,4]:[]);
+        ctx.beginPath();ctx.arc(c.cx,c.cy,c.s/2+4,0,7);ctx.stroke();
+      });
+      if(!ok)iss.push({q:q+1,a,k:key[q]});
+    });
+    cur=score;
+    $('#score').innerHTML=`${score}<small>/20</small>`;
+    $('#issues').innerHTML=iss.map(i=>`<li class="${i.a==='*'||i.a==='?'?'w':''}">No. ${i.q}: ${i.a==='*'?'lebih daripada satu jawapan':i.a==='?'?'lorekan tidak jelas':i.a?'jawab '+i.a:'tiada jawapan'}, betul ${i.k}</li>`).join('')||'<li>Semua betul.</li>';
+    $('#out').classList.remove('hide');$('#nama').value='';
+  },30);
+}
+$('#file').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const img=new Image();img.onload=()=>{run(img);URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f);e.target.value='';
+};
+$('#add').onclick=()=>{
+  if(cur===null)return;
+  rows.push({n:$('#nama').value.trim()||'Pelajar '+(rows.length+1),s:cur});cur=null;save();drawRows();
+  $('#out').classList.add('hide');setMsg('Disimpan. Imbas kertas seterusnya.');
+};
+$('#copy').onclick=async()=>{
+  const t=rows.map(r=>r.n+'\t'+r.s).join('\n');
+  try{await navigator.clipboard.writeText(t);setMsg('Disalin. Tampal terus ke Excel.')}catch(e){setMsg('Salin tidak berjaya pada pelayar ini.',1)}
+};
+$('#clr').onclick=()=>{if(confirm('Kosongkan senarai markah?')){rows=[];save();drawRows()}};
+drawKey();drawRows();
+</script></body></html>
